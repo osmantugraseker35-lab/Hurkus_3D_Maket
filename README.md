@@ -21,13 +21,13 @@ Baskıda çıkanlar (STL):
 
 Yalnız renkli dosyalarda (OBJ/GLB):
 
-- Köpek balığı ağzı, göz, boğa arması, numaralar, bayrak, kokart, uyarı üçgenleri
+- Köpek balığı ağzı, göz, kuyrukta akrep arması, sol yanda "K. Atatürk" imzası, numaralar, bayrak, kokart, uyarı üçgenleri, beyaz sırt anteni
 - Metal ön kenarlar, koyu egzoz içi, küçük etiket plakaları, kanat ucu seyir ışıkları
 - Cam üzerinde koltuk ve gösterge paneli gölgeleri (cam dolu olduğu için içeri konamadı)
 
 ## Ölçü
 
-Açıklık 138 mm, boy 155 mm. Stand tabanı 92 x 58 mm, stand üstünde toplam yükseklik yaklaşık 80 mm.
+Açıklık 138 mm, boy 155 mm. Stand tabanı 92 x 58 x 8,5 mm, tabanla birlikte toplam yükseklik yaklaşık 59 mm. Uçak tabanda yatay, üç tekeri üstünde durur.
 
 ## Parçalar
 
@@ -42,8 +42,7 @@ Açıklık 138 mm, boy 155 mm. Stand tabanı 92 x 58 mm, stand üstünde toplam 
 | 7_pervane | 5 palalı pervane | göbek arkası |
 | 8_burun_takimi | burun iniş takımı | yan yüz |
 | 9_ana_takim_sol, 10_ana_takim_sag | ana iniş takımları | dış yüz |
-| 11_stand_tabani | taban | alt yüz |
-| 12_stand_ayagi | ayak | yan yüz |
+| 11_stand_tabani | tekerlek yuvalı taban | alt yüz |
 
 Parçalar STL içinde baskı yönünde durur, döndürmeyin.
 
@@ -63,8 +62,10 @@ Geçmeler 0,13 mm boşlukla çizildi. Yazıcınızda sıkı gelirse pimi hafifç
 3. Yatay kuyruğu arkadan yuvaya sürün; üstündeki feder yukarı bakar.
 4. Kanat dillerini gövde yanındaki yuvalara itin. Pahlı köşe üst önde kalır.
 5. Pervaneyi burundaki D mile takın.
-6. Burun takımını gövde altına, ana takımları kanat altlarına takın. Sol ve sağ pimlerin ölçüsü farklıdır.
-7. Ayağı önce gövdeye, sonra tabana oturtun.
+6. Burun takımını gövde altına, ana takımları kanat altlarına takın; üç pime de yapıştırıcı sürün. Sol ve sağ pimlerin ölçüsü farklıdır.
+7. Tabandaki üç yuvaya (1,2 mm derin, her yanda 0,13 mm boşluk) birer damla yapıştırıcı koyup tekerleri oturtun.
+
+**Tekerleri ve iniş takımı pimlerini yapıştırmadan bırakmayın.** Basılı maketin ağırlık merkezi ana tekerlerin yaklaşık 14 mm gerisinde kalır. Burun tekeri yuvaya, burun pimi de gövdeye yapıştırılmalıdır; pim yuvadan çıkarsa uçak kuyruğunun üstüne oturur.
 
 ![parçalar](render_parcalar.png)
 ![geçmeler](render_montaj.png)
@@ -72,11 +73,12 @@ Geçmeler 0,13 mm boşlukla çizildi. Yazıcınızda sıkı gelirse pimi hafifç
 ## Belirsizlikler
 
 - Boy, açıklık ve yükseklik HÜRKUŞ-1 değerleridir; HÜRKUŞ-II için ayrı resmî ölçü bulunamadı.
-- Gövde kesitleri, panel çizgileri ve boya desenleri fotoğraflardan göz kararı oranlandı. Köpek balığı ağzı, göz ve boğa arması sadeleştirilmiş yorumlardır.
+- Gövde kesitleri, panel çizgileri ve boya desenleri fotoğraflardan göz kararı oranlandı. Köpek balığı ağzı, göz, akrep arması ve imza sadeleştirilmiş çizimlerdir. İmza yalnız sol yanda fotoğraftan görüldüğü için sağ yana konmadı.
 - Perçin sıralarının, servis kapaklarının ve kaporta çizgilerinin yerleri temsilidir; fotoğraflarda tek tek okunmuyor.
 - Kanat ucu seyir ışıklarının yeri ve rengi genel havacılık düzenine göredir.
 - Sarı, mavi ve siyah boyalı prototiplerden yalnız şekil alındı.
-- Kanopi altındaki isim ve küçük uyarı yazıları okunmadığı için eklenmedi. Burnun önündeki parlak metal kısım yapılmadı.
+- Küçük uyarı yazıları okunmadığı için eklenmedi. Burnun önündeki parlak metal kısım yapılmadı.
+- "K. Atatürk" imzasının çizgileri ve akrebin bacakları baskıda çıkmayacak kadar ince; yalnız renkli dosyalarda vardır.
 - Statik boşaltıcılar ve tel antenler basılamayacak kadar ince olduğu için yok.
 
 ## Kaynaklar

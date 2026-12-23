@@ -83,16 +83,22 @@ for nm, rot, en in (("Gunes", (math.radians(42), math.radians(12), math.radians(
                     ("Dolgu", (math.radians(62), 0, math.radians(145)), 1.1)):
     L = bpy.data.objects.new(nm, bpy.data.lights.new(nm, 'SUN')); L.data.energy = en
     L.rotation_euler = rot; sc.collection.objects.link(L)
+    L.data.use_shadow = nm == "Gunes"           # zeminde tek golge
 sc.view_settings.view_transform = 'Standard'
 sc.render.image_settings.compression = 100
 sc.render.image_settings.color_mode = 'RGB'
 camo = bpy.data.objects.new("Kamera", bpy.data.cameras.new("Kamera")); sc.collection.objects.link(camo); sc.camera = camo
 camo.data.clip_start, camo.data.clip_end = 0.5, 20000
 
-def shot(fname, yon, objs, res=(1600, 1000), ortho=False, pay=1.06, ust=(0, 0, 1)):
+# ucagin tek basina gorundugu karelerde tekerler zemine bassin, golge dussun
+bpy.ops.mesh.primitive_plane_add(size=6000, location=(-76, 0, Y["zemin"] - 0.15))
+zemin = bpy.context.active_object; zemin.name = "Zemin"
+zemin.data.materials.append(mat("Zemin", (0.42, 0.42, 0.40), 0.0, 0.9))
+
+def shot(fname, yon, objs, res=(1600, 1000), ortho=False, pay=1.06, ust=(0, 0, 1), yer=False):
     """yon: kameranin durdugu dogrultu; objs'un tamami kadraja sigar"""
     for o in list(bpy.data.objects):
-        if o.type == 'MESH': o.hide_render = o not in objs
+        if o.type == 'MESH': o.hide_render = o not in objs and not (yer and o == zemin)
     sc.render.resolution_x, sc.render.resolution_y = res
     bpy.context.view_layer.update()
     pts = [o.matrix_world @ v.co for o in objs for v in o.data.vertices]
@@ -114,11 +120,11 @@ def shot(fname, yon, objs, res=(1600, 1000), ortho=False, pay=1.06, ust=(0, 0, 1
     camo.rotation_euler = Matrix((r, u, d)).transposed().to_euler()
     sc.render.filepath = os.path.join(OUT, fname); bpy.ops.render.render(write_still=True)
 
-shot("render_34_on.png", (1, 0.75, 0.42), UCAK)
-shot("render_34_sag.png", (0.8, -1, 0.3), UCAK)
-shot("render_34_arka.png", (-1, 0.7, 0.5), UCAK)
-shot("render_yan.png", (0, -1, 0), UCAK, res=(1800, 800), ortho=True)
-shot("render_on.png", (1, 0, 0), UCAK, res=(1800, 700), ortho=True)
+shot("render_34_on.png", (1, 0.75, 0.42), UCAK, yer=True)
+shot("render_34_sag.png", (0.8, -1, 0.3), UCAK, yer=True)
+shot("render_34_arka.png", (-1, 0.7, 0.5), UCAK, yer=True)
+shot("render_yan.png", (0, -1, 0.1), UCAK, res=(1800, 800), ortho=True, yer=True)
+shot("render_on.png", (1, 0, 0.1), UCAK, res=(1800, 700), ortho=True, yer=True)
 shot("render_ust.png", (0, 0, 1), UCAK, res=(1500, 1300), ortho=True, ust=(1, 0, 0))
 shot("render_alt.png", (0, 0, -1), UCAK, res=(1500, 1300), ortho=True, ust=(1, 0, 0))
 
@@ -136,13 +142,10 @@ def yakin(fname, yon, merkez, gen):
 yakin("render_yakin_1.png", *((0.55, -1, 0.3), (-30.0, -4.0, 0.0), 52))
 yakin("render_yakin_2.png", *((-0.15, -1, 0.55), (-68.0, -4.0, 6.0), 56))
 
-# stand: hepsi 'egim' kadar burun yukari
-kok = bpy.data.objects.new("Kok", None); sc.collection.objects.link(kok)
-for o in ALL: o.parent = kok
-kok.rotation_euler = (0, math.radians(-Y["egim"]), 0)
-shot("render_stand.png", (0.9, -1, 0.35), ALL, pay=1.08)
-shot("render_stand_on.png", (0, -1, 0.03), ALL, res=(1600, 900))
-kok.rotation_euler = (0, 0, 0)
+# stand: tekerler yuvalarda
+zemin.location.z = min((o.matrix_world @ v.co).z for o in STAND for v in o.data.vertices) - 0.01
+shot("render_stand.png", (1, -0.75, 0.22), ALL, pay=1.08, yer=True)
+shot("render_stand_on.png", (0, -1, 0.1), ALL, res=(1600, 900), yer=True)
 
 # patlatilmis gorunum
 for pn, objs in PARTS.items():
@@ -175,8 +178,8 @@ bg.inputs["Color"].default_value = (0.85, 0.86, 0.88, 1)
 satir = (n + kol - 1) // kol
 shot("render_montaj.png", (0, -1, 0), KES, res=(1500, 500 * satir), ortho=True, pay=1.05)
 for o in KES: bpy.data.objects.remove(o)
+bpy.data.objects.remove(zemin)
 for o in ALL: o.hide_render = False
-kok.rotation_euler = (0, math.radians(-Y["egim"]), 0)
 for scr in bpy.data.screens:
     for area in scr.areas:
         if area.type != 'VIEW_3D': continue

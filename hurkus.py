@@ -173,7 +173,17 @@ oluk = oluk + union([yan_kutu(3.22, 3.55, -.50, -.28), yan_kutu(4.90, 5.28, -.44
 oluk = oluk + yan_nokta([((3.13, -.72), (3.13, -.55)), ((5.83, -.42), (5.83, .42)), ((7.11, -.45), (7.11, -.30)),
                          ((7.11, .28), (7.11, .40)), ((8.09, -.40), (8.09, .26)), ((8.87, -.36), (8.87, .22)),
                          ((9.54, -.28), (9.54, .06)), ((6.05, -.38), (7.90, -.33)), ((2.45, -.62), (3.00, -.62))])
-govde_tam = govde_tam - (kabuk ^ oluk)
+
+def boya_alani(x0, x1, z0, z1, y0=-30, y1=30):
+    return box([x0, y0, z0], [x1, y1, z1])
+
+
+# boyali isaretlerin icinden oluk ve percin gecmesin: ay yildiz, uyari ucgenleri, imza (yalniz sol)
+temiz = union([boya_alani(X(9.98) - 2.5, X(9.98) + 3.8, 1.63*S - 2.5, 1.63*S + 2.5, -30, 0),
+               boya_alani(X(9.98) - 3.8, X(9.98) + 2.5, 1.63*S - 2.5, 1.63*S + 2.5, 0, 30)]
+              + [boya_alani(X(u_ + .24) - .3, X(u_) + .3, .24*S - .3, .42*S + .3) for u_ in (3.55, 5.05)]
+              + [boya_alani(X(5.45) - 12.7, X(5.45) + .4, .22*S - .2, .22*S + 3.0, 0, 30)])
+govde_tam = govde_tam - (kabuk ^ (oluk - temiz))
 # motor kaportasi: ust ayrim cizgileri, menteseler, havalandirma izgarasi
 ust_kabuk = kabuk ^ box([-999, -30, 0], [999, 30, 30])
 oluk = union([ust_cizgi([(1.50, k*.17), (2.28, k*.19)], .4) for k in (1, -1)]
@@ -184,7 +194,8 @@ govde_tam = govde_tam - (ust_kabuk ^ oluk)
 kab_kabuk = loft(KT, -.1, 110, 72) - loft(KT, .3, 110, 72) - GOV
 govde_tam = govde_tam - (kab_kabuk ^ yan_cizgi([(2.9, .575), (3.5, .625), (4.5, .665), (5.6, .725), (6.5, .79)], .4))
 # sirt anteni ve burun ustu isigi
-govde_tam = govde_tam + prism_xz(xz([(7.15, .40), (7.55, .40), (7.50, .76), (7.36, .76)]), -.45, .45)
+SIRT_ANTENI = xz([(7.00, .40), (7.50, .40), (7.52, .86), (7.38, .86)])
+govde_tam = govde_tam + prism_xz(SIRT_ANTENI, -.5, .5)
 govde_tam = govde_tam + (ball((X(2.36), 0, .49*S), .8, 24) - GOV)
 # dumen mensesi ve trim
 fin_kabuk = prism_xz(xz(FIN_P), -1.5, 1.5) - box([-999, -.9, -99], [999, .9, 99]) - loft(ST, -.1)
@@ -194,7 +205,7 @@ govde_tam = govde_tam - (fin_kabuk ^ union([yan_cizgi([(9.82, .28), (10.00, 1.86
                                             yan_cizgi([(9.56, 1.79), (10.28, 1.79)], .4), yan_cizgi([(8.30, .58), (9.50, .62)], .4)]
                                            + [yan_cizgi([(9.78 + .12*(z_ - .3), z_), (9.96 + .12*(z_ - .3), z_)], .45)
                                               for z_ in (.48, .60, 1.48)]
-                                           + [yan_nokta([((9.66, .36), (9.70, .66))])]))
+                                           + [yan_nokta([((9.66, .36), (9.70, .66))])]) - temiz)
 
 # ------------------------------------------------------------ yatay kuyruk (tek parca)
 ZS, TS = -1.1, 2.3
@@ -281,17 +292,17 @@ def ana_takim(k, kal):
 INIS_SOL, _ = ana_takim(1, 2.9)
 INIS_SAG, _ = ana_takim(-1, 3.4)
 
-# ------------------------------------------------------------ stand (ucak cercevesinde, burun 6 derece yukari)
-EGIM = 6.0
-N = np.array([np.sin(np.radians(EGIM)), 0, np.cos(np.radians(EGIM))])   # dunya yukarisi
-H0 = -40.0                                                               # taban ust yuzu: N.p = H0
-xa = X(6.3)
-zba = -.672*S
-za = (H0 - N[0]*xa) / N[2]
-AYAK = box([xa - 3.5, -2.25, za - 3], [xa + 3.5, 2.25, zba + 1.5]).trim_by_plane(N.tolist(), H0) - govde_tam
-taban_x = X(4.9)
-R_t = rot((0, 1, 0), EGIM)
-TABAN = xf(taban("HÜRKUŞ-II", 92.0, 58.0).translate([taban_x, 0, 0]), mat(R_t, N*H0))
+# ------------------------------------------------------------ stand (ucak uc tekeri uzerinde, yatay)
+YUVA_D = 1.2                                  # tekerlek yuvasi derinligi
+H0 = ZEMIN + YUVA_D                           # taban ust yuzu
+TABAN = taban("HÜRKUŞ-II", 92.0, 58.0).translate([X(4.3), 0, H0])
+for teker_, k in ((BURUN, 0), (INIS_SOL, 1), (INIS_SAG, -1)):
+    # yuva dibi tekerin oturdugu yuze paralel (ana tekerler kanatla birlikte dihedral kadar yatik)
+    R_ = rot((1, 0, 0), k*DIH)
+    ic_ = xf(teker_, mat(R_.T))
+    z0 = ic_.bounding_box()[2]
+    b_ = xf(teker_ ^ box([-999, -999, -999], [999, 999, H0]), mat(R_.T)).bounding_box()     # yuvaya giren kisim
+    TABAN = TABAN - xf(box([b_[0] - BOSLUK, b_[1] - BOSLUK, z0], [b_[3] + BOSLUK, b_[4] + BOSLUK, z0 + 6]), mat(R_))
 
 # ------------------------------------------------------------ parcalar ve gecmeler
 SOL, SAG, KAMA = "1_govde_sol", "2_govde_sag", "3_govde_kamalari"
@@ -307,7 +318,6 @@ P = {
     "9_ana_takim_sol": INIS_SOL,
     "10_ana_takim_sag": INIS_SAG,
     "11_stand_tabani": TABAN,
-    "12_stand_ayagi": AYAK,
 }
 G = []
 
@@ -345,10 +355,6 @@ for k, ad, kanad, poly, kal in ((1, "9_ana_takim_sol", "4_kanat_sol", dikdortgen
     o = yer((X(4.35), merkez, 0.0), k)
     G.append(Gecme(f"ana takim {'sol' if k > 0 else 'sag'}", o, yon((0, 0, 1), k), (1, 0, 0), poly, 2.5,
                    [ad], [kanad], kok=1.0))
-G.append(Gecme("stand ayagi - govde", (xa, 0, zba), (0, 0, 1), (1, 0, 0), dikdortgen(5.0, 4.5, 1.2), 5.0,
-               ["12_stand_ayagi"], [SOL, SAG], kok=1.5))
-G.append(Gecme("stand ayagi - taban", (xa, 0, za), (0, 0, -1), (1, 0, 0), dikdortgen(5.0, 4.5, 1.2), 6.0,
-               ["12_stand_ayagi"], ["11_stand_tabani"], kok=1.2))
 gecmeleri_uygula(P, G)
 KONI = loft(ST + [(11.02, .045, -.09, .09, 2.0)], 0, 160, 96)
 P["6_yatay_kuyruk"] = P["6_yatay_kuyruk"] - (box([-999, -2.9, -99], [X(10.6), 2.9, 99]) - KONI)
@@ -356,7 +362,7 @@ P["6_yatay_kuyruk"] = P["6_yatay_kuyruk"] - (box([-999, -2.9, -99], [X(10.6), 2.
 # ------------------------------------------------------------ boya (yalniz renkli dosyalar icin)
 KIRMIZI, BEYAZ, CAM, SIYAH, GUMUS, ANTRASIT = "kirmizi", "beyaz", "cam", "siyah", "gumus", "antrasit"
 MAVI = "mavi"
-renkler = {MAVI: (0.012, 0.16, 0.55), KIRMIZI: (0.21, 0.0008, 0.0015), BEYAZ: (0.82, 0.82, 0.81), CAM: (0.03, 0.06, 0.10),
+renkler = {MAVI: (0.012, 0.16, 0.55), KIRMIZI: (0.42, 0.0015, 0.004), BEYAZ: (0.82, 0.82, 0.81), CAM: (0.03, 0.06, 0.10),
            SIYAH: (0.012, 0.012, 0.013), GUMUS: (0.52, 0.53, 0.55), ANTRASIT: (0.035, 0.037, 0.04)}
 
 
@@ -376,7 +382,7 @@ beyaz = serit([(2.65, -.27), (3.0, -.14), (3.6, .04), (4.6, .00), (5.6, -.16), (
 beyaz = beyaz + serit([(5.2, -.54), (6.6, -.42), (7.8, -.28), (9.0, -.10), (9.7, .0)], [.02, .07, .09, .07, .02])
 for k in (1, -1):
     for metin, s0, s1, z, boy, ic in (("06", 2.95, 2.30, .02, 3.6, 2.4), ("26-06", 9.85, 8.60, .72, 3.6, .6),
-                                      ("TUS-A019", 9.90, 9.20, 1.00, 1.1, .6)):
+                                      ("TUS-A019", 9.90, 9.20, 14.05/S, 1.1, .6)):
         c, g = yazi(metin, boy, .15)
         q = c.extrude(30.0)
         orta = X((s0 + s1)/2)
@@ -435,9 +441,8 @@ merkez2 = CrossSection.circle(1.55, 48).translate([X(1.86), .065*S])
 bebek = CrossSection.circle(.75, 32).translate([X(1.84), .065*S])
 goz_iris = yanlar(merkez2 ^ ak)
 goz_bebek = yanlar(bebek ^ ak)
-# boga armasi (dikey kuyruk, ay yildizin altinda): bas one, uzun boynuz geriye
-bx, bz = X(9.57), 1.25*S
-p_ = lambda pts: [(bx + a_, bz + b_) for a_, b_ in pts]
+# akrep armasi (dikey kuyruk, ay yildizin altinda): kiskaclar yukarida, kivrik kuyruk asagida one dogru
+bx, bz = X(9.585), 1.25*S + .75
 
 
 def firca(pts, kal):
@@ -448,11 +453,34 @@ def firca(pts, kal):
     return c_
 
 
-boga = cs(p_([(-.85, .45), (.85, .45), (.45, -.85), (.55, -1.45), (.0, -1.75), (-.55, -1.45), (-.45, -.85)]))
-boga = boga + firca([(.55, .30), (1.35, .55), (1.55, 1.25), (1.35, 1.75)], [.75, .65, .55, .45])
-boga = boga + firca([(-.55, .30), (-1.35, .75), (-2.60, 1.25), (-3.90, 1.35), (-5.30, 1.15)], [.75, .75, .95, .75, .45])
-boga_m = boga.extrude(8).rotate([90, 0, 0])
-beyaz = beyaz + boga_m + boga_m.translate([0, 8, 0])
+akrep = CrossSection.circle(1.0, 32).scale([.95, .8]).translate([bx, bz + .45])
+for k_ in (1, -1):
+    akrep = akrep + firca([(k_*.5, .7), (k_*1.7, 1.15), (k_*2.2, 2.0), (k_*1.9, 2.75), (k_*1.1, 2.9)], [.6, .75, .95, .6, .2])
+    akrep = akrep + firca([(k_*1.9, 2.0), (k_*1.1, 2.05), (k_*.85, 2.4)], [.45, .35, .2])
+    for b_, u_ in ((.75, 1.1), (.2, .1), (-.35, -.8)):
+        akrep = akrep + firca([(k_*.6, b_), (k_*2.3, u_)], [.36, .32])
+akrep = akrep + firca([(0, .2), (0, -.9), (.15, -1.6), (.75, -2.05), (1.5, -1.95), (1.85, -1.4), (1.5, -1.05)],
+                      [.95, .85, .8, .8, .75, .6, .2])
+akrep_m = akrep.extrude(8).rotate([90, 0, 0])
+beyaz = beyaz + akrep_m + akrep_m.translate([0, 8, 0])
+# "K. Ataturk" imzasi: sol yanda arka camin altinda (cizgiler: en 0..12.3, boy 0..2.6 mm; soldan okunur)
+IMZA = [[(.1, .2), (.55, 2.5)], [(1.6, 2.3), (.45, 1.2), (1.35, .25)], [(1.75, .35), (1.85, .45)],
+        [(2.1, .25), (3.25, 2.6), (3.35, .3)], [(2.45, 1.0), (3.3, 1.05)],
+        [(3.95, 2.1), (3.75, .45), (4.1, .3), (4.45, .7)], [(3.55, 1.45), (4.35, 1.55)],
+        [(5.1, 1.0), (4.65, .9), (4.55, .4), (4.9, .35), (5.15, 1.05), (5.15, .35), (5.5, .6)],
+        [(5.9, 1.9), (5.75, .4), (6.05, .3), (6.35, .65)], [(5.55, 1.3), (6.3, 1.4)],
+        [(6.5, 1.1), (6.45, .45), (6.75, .3), (7.05, 1.05), (7.05, .35), (7.35, .55)],
+        [(6.6, 1.55), (6.68, 1.62)], [(6.95, 1.6), (7.03, 1.67)],
+        [(7.45, .3), (7.5, 1.1), (7.55, .8), (7.85, 1.1), (8.0, 1.0)],
+        [(8.25, 2.4), (8.15, .3)], [(8.95, 1.25), (8.2, .75), (8.9, .25), (9.3, .35)]]
+KAYDIR = [0, 0, .15, .45, .45, .8, .8, 1.25, 1.55, 1.55, 2.0, 2.0, 2.0, 2.45, 2.85, 2.85]     # harf arasi
+IMZA = [[(a_ + d_, b_) for a_, b_ in yol] for yol, d_ in zip(IMZA, KAYDIR)]
+ix_, iz_ = X(5.45), .22*S
+imza = None
+for yol in IMZA:
+    c_ = cizgi([(ix_ - a_, iz_ + b_) for a_, b_ in yol], .3)
+    imza = c_ if imza is None else imza + c_
+beyaz = beyaz + imza.extrude(30).rotate([90, 0, 0]).translate([0, 30, 0])      # yalniz sol yan
 for u_ in (3.55, 5.05):
     beyaz = beyaz + (yan([(u_, .42), (u_ + .24, .42), (u_ + .12, .24)]) - yan([(u_ + .07, .38), (u_ + .17, .38), (u_ + .12, .31)]))
 # kuyrukta ay yildiz: iki yuzde de disaridan bakinca duz okunur
@@ -463,6 +491,7 @@ yld = cs([(cx + R*1.12 + (R*.5 if i % 2 == 0 else R*.19)*np.cos(np.radians(180 +
 bayrak = (ay + yld).extrude(8).rotate([90, 0, 0])                   # y -8..0: sag yuz
 sol_b = (ay + yld).mirror([1, 0]).translate([2*cx, 0]).extrude(8).rotate([90, 0, 0]).translate([0, 8, 0])
 beyaz = beyaz + bayrak + sol_b
+beyaz = beyaz + (prism_xz(SIRT_ANTENI, -.6, .6) ^ box([-999, -9, .40*S + 2.6], [999, 9, 99]))
 halka2 = (CrossSection.circle(.27*S, 48) - CrossSection.circle(.17*S, 48)) + CrossSection.circle(.08*S, 24)
 h = halka2.translate([X(6.75), .02*S]).extrude(40).rotate([90, 0, 0])
 beyaz = beyaz + h.translate([0, 42, 0]) + h.translate([0, -2, 0])
@@ -518,8 +547,7 @@ boya = {
     "8_burun_takimi": [(GUMUS, None), (SIYAH, lastik)],
     "9_ana_takim_sol": [(GUMUS, None), (SIYAH, kanada_tasi(tl, 1)), (BEYAZ, kanada_tasi(kapak_m - tl, 1) ^ box([-999, yg + .5, -999], [999, 999, 999]))],
     "10_ana_takim_sag": [(GUMUS, None), (SIYAH, kanada_tasi(tl, -1)), (BEYAZ, kanada_tasi(kapak_m - tl, -1) ^ box([-999, -999, -999], [999, -yg - .5, 999]))],
-    "11_stand_tabani": [(ANTRASIT, None), (BEYAZ, xf(box([-60, -40, -8.4], [60, -29.02, -.4]).translate([taban_x, 0, 0]), mat(R_t, N*H0)))],
-    "12_stand_ayagi": [(ANTRASIT, None)],
+    "11_stand_tabani": [(ANTRASIT, None), (BEYAZ, box([-60, -40, -8.4], [60, -29.02, -.4]).translate([X(4.3), 0, H0]))],
 }
 
 for ad_ in (SOL, SAG):      # yapistirma yuzu govde rengi kalsin
@@ -540,10 +568,10 @@ orient = {
     "7_pervane": Ry(-90),
     "8_burun_takimi": Rx(90),
     "9_ana_takim_sol": Rx(-90) @ Rx(-DIH), "10_ana_takim_sag": Rx(90) @ Rx(DIH),
-    "11_stand_tabani": Ry(-EGIM), "12_stand_ayagi": Rx(90),
+    "11_stand_tabani": I,
 }
 sira = [SOL, KAMA, SAG, "6_yatay_kuyruk", "4_kanat_sol", "5_kanat_sag", "7_pervane", "8_burun_takimi",
-        "9_ana_takim_sol", "10_ana_takim_sag", "12_stand_ayagi", "11_stand_tabani"]
+        "9_ana_takim_sol", "10_ana_takim_sag", "11_stand_tabani"]
 
 
 def etrafinda(R, c):
@@ -560,23 +588,21 @@ ters = [
     ["sol takim saga", "9_ana_takim_sol", mat(I, gi["ana takim sag"].o - gi["ana takim sol"].o).tolist()],
     ["sag takim sola", "10_ana_takim_sag", mat(I, gi["ana takim sol"].o - gi["ana takim sag"].o).tolist()],
     ["burun takimi 180 donuk", "8_burun_takimi", etrafinda(rot((0, 0, 1), 180), gi["burun takimi"].o)],
-    ["stand ayagi 180 donuk", "12_stand_ayagi", etrafinda(rot((0, 0, 1), 180), (xa, 0, 0))],
     ["kamalar bas asagi", KAMA, etrafinda(Rx(180), (0, 0, 0))],
 ]
 ix = {g.ad: i for i, g in enumerate(G)}
 kesitler = [("kanat dili", ix["kanat dili sol"], (1, 0, 0)), ("ön kama", ix["on kama (D) (sol)"], (1, 0, 0)),
             ("arka kama", ix["arka kama (pahli kare) (sag)"], (1, 0, 0)), ("yatay kuyruk", ix["yatay kuyruk kamasi"], (0, 0, 1)),
             ("pervane mili", ix["pervane mili (D)"], (0, 1, 0)), ("burun takımı", ix["burun takimi"], (0, 1, 0)),
-            ("ana takım", ix["ana takim sol"], (0, 1, 0)), ("ayak-gövde", ix["stand ayagi - govde"], (0, 1, 0)),
-            ("ayak-taban", ix["stand ayagi - taban"], (0, 1, 0))]
+            ("ana takım", ix["ana takim sol"], (0, 1, 0))]
 patlat = {SOL: [0, 28, 0], SAG: [0, -28, 0], KAMA: [0, 0, 0], "4_kanat_sol": [0, 55, 0], "5_kanat_sag": [0, -55, 0],
           "6_yatay_kuyruk": [-35, 0, 0], "7_pervane": [25, 0, 0], "8_burun_takimi": [8, 0, -22],
           "9_ana_takim_sol": [0, 55, -18], "10_ana_takim_sag": [0, -55, -18],
-          "12_stand_ayagi": [0, 0, -30], "11_stand_tabani": [0, 0, -48]}
+          "11_stand_tabani": [0, 0, -34]}
 
 if __name__ == "__main__":
     kok = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.dirname(os.path.abspath(__file__)))
     aktar(kok, dict(model="hurkus", parts=P, orient=orient, boyalar=boya, renkler=renkler, gecmeler=G, sira=sira,
                     ters=ters, kesitler=kesitler, patlat=patlat,
-                    gorunum=dict(ad="hurkus", merkez=[-76.0, 0.0, -4.0], boy=165.0, egim=EGIM, h0=H0,
-                                 stand=["11_stand_tabani", "12_stand_ayagi"], dosya="0_hurkus_tamami")))
+                    gorunum=dict(ad="hurkus", merkez=[-76.0, 0.0, -4.0], boy=165.0, egim=0.0, zemin=ZEMIN,
+                                 stand=["11_stand_tabani"], dosya="0_hurkus_tamami")))
