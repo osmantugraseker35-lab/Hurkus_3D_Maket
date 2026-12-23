@@ -61,7 +61,7 @@ Geçmeler 0,13 mm boşlukla çizildi. Yazıcınızda sıkı gelirse pimi hafifç
 2. Sağ yarıyı kapatın.
 3. Yatay kuyruğu arkadan yuvaya sürün; üstündeki feder yukarı bakar.
 4. Kanat dillerini gövde yanındaki yuvalara itin. Pahlı köşe üst önde kalır.
-5. Pervaneyi burundaki D mile takın.
+5. Pervaneyi burundaki D mile takın ve bir damla yapıştırıcı sürün, yoksa düşer.
 6. Burun takımını gövde altına, ana takımları kanat altlarına takın; üç pime de yapıştırıcı sürün. Sol ve sağ pimlerin ölçüsü farklıdır.
 7. Tabandaki üç yuvaya (1,2 mm derin, her yanda 0,13 mm boşluk) birer damla yapıştırıcı koyup tekerleri oturtun.
 
