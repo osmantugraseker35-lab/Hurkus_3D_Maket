@@ -342,9 +342,9 @@ for k, ad, g in ((1, "4_kanat_sol", SOL), (-1, "5_kanat_sag", SAG)):
     G.append(Gecme(f"kanat dili {'sol' if k > 0 else 'sag'}", o, u, v, poly, 5.0, [ad], [g]))
 G.append(Gecme("yatay kuyruk kamasi", (X(11.0), 0, ZS + TS/2), (1, 0, 0), (0, 1, 0),
                dikdortgen(5.4, TS), 1.29*S, ["6_yatay_kuyruk"], [SOL, SAG], kok=0.3, uc=0.3))
-# ust feder: kuyruk bas asagi takilamasin
+# ust feder yalniz arka yarida: kuyruk bas asagi ya da on-arka ters takilamasin
 G.append(Gecme("yatay kuyruk federi", (X(11.0), 0, ZS + TS + .35), (1, 0, 0), (0, 1, 0),
-               dikdortgen(1.6, 1.2), 1.29*S, ["6_yatay_kuyruk"], [SOL, SAG], kok=0.3, uc=0.3))
+               dikdortgen(1.6, 1.2), .62*S, ["6_yatay_kuyruk"], [SOL, SAG], kok=0.3, uc=0.3))
 G.append(Gecme("pervane mili (D)", (XP, 0, 0), (1, 0, 0), (0, 0, 1), d_kesit(1.65, 1.15), 4.0,
                [SOL, SAG], ["7_pervane"], kok=0.8))
 G.append(Gecme("burun takimi", (xn, 0, zbn), (0, 0, 1), (1, 0, 0), dikdortgen(3.6, 2.6, 1.6), 4.0,
