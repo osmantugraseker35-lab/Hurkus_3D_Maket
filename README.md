@@ -27,7 +27,7 @@ Yalnız renkli dosyalarda (OBJ/GLB):
 
 ## Ölçü
 
-Açıklık 138 mm, boy 155 mm. Stand tabanı 92 x 58 x 8,5 mm, tabanla birlikte toplam yükseklik yaklaşık 59 mm. Uçak tabanda yatay, üç tekeri üstünde durur.
+Açıklık 138 mm, boy 153 mm (spinner ucundan kuyruk ucuna; 11,17 m 1:72'de 155 mm eder, maketin kuyruğu 2 mm kısa). Stand tabanı 92 x 58 x 8,5 mm, tabanla birlikte toplam yükseklik yaklaşık 59 mm. Uçak tabanda yatay, üç tekeri üstünde durur.
 
 ## Parçalar
 
