@@ -483,14 +483,13 @@ for yol in IMZA:
 beyaz = beyaz + imza.extrude(30).rotate([90, 0, 0]).translate([0, 30, 0])      # yalniz sol yan
 for u_ in (3.55, 5.05):
     beyaz = beyaz + (yan([(u_, .42), (u_ + .24, .42), (u_ + .12, .24)]) - yan([(u_ + .07, .38), (u_ + .17, .38), (u_ + .12, .31)]))
-# kuyrukta ay yildiz: iki yuzde de disaridan bakinca duz okunur
+# kuyrukta ay yildiz: iki yuzde de hilal onde
 cx, cz, R = X(9.98), 1.63*S, 2.1
 ay = CrossSection.circle(R, 48).translate([cx, cz]) - CrossSection.circle(R*.8, 48).translate([cx + R*.25, cz])
 yld = cs([(cx + R*1.12 + (R*.5 if i % 2 == 0 else R*.19)*np.cos(np.radians(180 + 36*i)),
            cz + (R*.5 if i % 2 == 0 else R*.19)*np.sin(np.radians(180 + 36*i))) for i in range(10)])
-bayrak = (ay + yld).extrude(8).rotate([90, 0, 0])                   # y -8..0: sag yuz
-sol_b = (ay + yld).mirror([1, 0]).translate([2*cx, 0]).extrude(8).rotate([90, 0, 0]).translate([0, 8, 0])
-beyaz = beyaz + bayrak + sol_b
+bayrak = (ay + yld).mirror([1, 0]).translate([2*cx, 0]).extrude(8).rotate([90, 0, 0])   # y -8..0: sag yuz
+beyaz = beyaz + bayrak + bayrak.translate([0, 8, 0])
 beyaz = beyaz + (prism_xz(SIRT_ANTENI, -.6, .6) ^ box([-999, -9, .40*S + 2.6], [999, 9, 99]))
 halka2 = (CrossSection.circle(.27*S, 48) - CrossSection.circle(.17*S, 48)) + CrossSection.circle(.08*S, 24)
 h = halka2.translate([X(6.75), .02*S]).extrude(40).rotate([90, 0, 0])
